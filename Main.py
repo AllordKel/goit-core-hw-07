@@ -7,13 +7,13 @@ def input_error(func):
             return func(*args, **kwargs)
 
         except ValueError as e:
-            return str(e) or "Bad argument for the command"
+            return "Bad arguments for the command" if not str(e) or "not enough values" in str(e) else str(e)
         except IndexError:
             return "Enter a name please."
         except KeyError:
             return "Contact not found"
         except AttributeError:
-            return "Such contact doesn't exist"
+            return "Such contact or data doesn't exist"
 
     return inner
 
@@ -83,7 +83,7 @@ def show_birthday(args, book: AddressBook):
     name, *_ = args
     name = name.lower()
     record = book.find(name)
-    return record.birthday.value.strftime("%d.%m.%Y")
+    return record.birthday.value
 
 
 @input_error

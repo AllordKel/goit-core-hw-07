@@ -35,8 +35,8 @@ class Phone(Field):
 class Birthday(Field):
     def __init__(self, value):
         try:
-            birthday_obj = datetime.strptime(value, '%d.%m.%Y')
-            super().__init__(birthday_obj)
+            datetime.strptime(value, '%d.%m.%Y')
+            super().__init__(value)
         except ValueError:
             raise ValueError("Invalid date format. Use DD.MM.YYYY")
 
@@ -78,7 +78,11 @@ class Record:
         self.birthday = Birthday(birthday)
 
     def __str__(self):
-        return f"Contact name: {self.name.value}, phones: {'; '.join(p.value for p in self.phones)}"
+        phones_str = '; '.join(p.value for p in self.phones)
+        
+        if self.birthday:
+            return f"Contact name: {self.name.value}, birthday: {self.birthday.value}, phones: {phones_str}"
+        return f"Contact name: {self.name.value}, phones: {phones_str}"
 
 class AddressBook(UserDict):
     """Container for multiple contact records."""
@@ -116,10 +120,10 @@ class AddressBook(UserDict):
             if not user.birthday:
                 continue
 
-            birthday_this_year = user.birthday.value.date().replace(year=today.year)
+            birthday_this_year = datetime.strptime(user.birthday.value, "%d.%m.%Y").date().replace(year=today.year)
             
             if birthday_this_year < today:
-                birthday_this_year = user.birthday.value.date().replace(year=today.year + 1)
+                birthday_this_year = datetime.strptime(user.birthday.value, "%d.%m.%Y").date().replace(year=today.year + 1)
                 
 
             if 0 <= (birthday_this_year - today).days <= 7:
